@@ -1,0 +1,108 @@
+{
+	"info": {
+		"_postman_id": "examen-parcial-3-romero",
+		"name": "Examen 003 Inventory Config",
+		"description": "Colección para validar los 3 niveles de seguridad y la auditoría del Inventory Config Service.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Nivel 1: Public Health (Sin Seguridad)",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8080/public/health",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8080",
+					"path": ["public", "health"]
+				},
+				"description": "Debe retornar 200 OK sin necesidad de Token."
+			},
+			"response": []
+		},
+		{
+			"name": "Nivel 2: Listar Reglas (Cualquier Token)",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{jwt_token}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "http://localhost:8080/api/rules",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8080",
+					"path": ["api", "rules"]
+				},
+				"description": "Requiere un token válido. Retorna la lista de reglas."
+			},
+			"response": []
+		},
+		{
+			"name": "Nivel 3: Crear Regla (ADMIN + Auditoría)",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{jwt_token}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"name\": \"Regla de Stock Mínimo\",\n    \"description\": \"Alerta cuando el inventario baja de 10 unidades\",\n    \"isActive\": true\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:8080/api/rules",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8080",
+					"path": ["api", "rules"]
+				},
+				"description": "Requiere Rol ADMIN. Verifica que el campo 'updatedBy' en la respuesta contenga tu ID de Cognito."
+			},
+			"response": []
+		},
+		{
+			"name": "Nivel 3: Activar/Desactivar (ADMIN)",
+			"request": {
+				"method": "PATCH",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{jwt_token}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "http://localhost:8080/api/rules/1/toggle",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8080",
+					"path": ["api", "rules", "1", "toggle"]
+				},
+				"description": "Cambia el estado isActive."
+			},
+			"response": []
+		}
+	],
+	"variable": [
+		{
+			"key": "jwt_token",
+			"value": "PEGA_AQUI_TU_TOKEN_DE_COGNITO",
+			"type": "string"
+		}
+	]
+}
